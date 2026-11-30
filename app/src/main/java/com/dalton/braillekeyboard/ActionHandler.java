@@ -16,6 +16,7 @@
 
 package com.dalton.braillekeyboard;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -212,13 +213,15 @@ public class ActionHandler {
 
     /**
      * The reading granularities cycled by TalkBack's three finger left and
-     * right swipes. One finger up and down swipes move by the current one.
+     * right swipes. One finger up and down swipes move by the current one,
+     * or through the spelling suggestions or clipboard history.
      */
     private enum ReadingGranularity {
         CHARACTER(R.string.granularity_characters, Granularity.CHARACTER), WORD(
                 R.string.granularity_words, Granularity.WORD), LINE(
                 R.string.granularity_lines, Granularity.LINE), SPELLING(
-                R.string.granularity_spelling, null);
+                R.string.granularity_spelling, null), CLIPBOARD(
+                R.string.granularity_clipboard, null);
 
         public final int resource;
         public final Granularity granularity;
@@ -243,6 +246,7 @@ public class ActionHandler {
         SWITCH_TABLE(R.string.menu_switch_table, R.string.menu_braille_table,
                 Swipe.HOLD_THREE_DOWN),
         VOICE_INPUT(R.string.menu_voice_input, 0, null),
+        EMOJI(R.string.menu_emoji, 0, null),
         SHRINK_KEYBOARD(R.string.menu_shrink_keyboard, 0,
                 Swipe.HOLD_ONE_LEFT),
         WORD_COUNT(R.string.menu_word_count, 0, Swipe.HOLD_ONE_DOWN),
@@ -285,6 +289,20 @@ public class ActionHandler {
 
     private EditAction editAction = EditAction.COPY;
     private ReadingGranularity readingGranularity = ReadingGranularity.CHARACTER;
+    private final EmojiSearch emojiSearch;
+    // Whether emoji are open, taking typing and the gestures to move.
+    private boolean emojiOpen;
+    // The group browsed, an index into EmojiSearch.GROUP_NAMES.
+    private int emojiGroup;
+    // The cells of the emoji search typed, if any.
+    private final List<Byte> emojiCells = new ArrayList<Byte>();
+    // The emoji of the group, or those found by the search.
+    private List<EmojiSearch.Emoji> emojiList =
+            new ArrayList<EmojiSearch.Emoji>();
+    private int emojiPosition;
+    private final ClipboardHistory clipboardHistory;
+    // The clipboard history item last read, or -1 before the first.
+    private int clipboardPosition = -1;
     // Index into MenuItem.values() while the spoken menu is open, else -1.
     private int menuPosition = -1;
     // The running tutorial, if any.
@@ -320,6 +338,8 @@ public class ActionHandler {
                 .getSystemService(Context.CLIPBOARD_SERVICE);
         spellChecker = new SpellChecker(context);
         autoCorrect = new AutoCorrect(context);
+        emojiSearch = new EmojiSearch(context.getAssets());
+        clipboardHistory = ClipboardHistory.get(context);
     }
 
     /**
@@ -389,6 +409,10 @@ public class ActionHandler {
                 && !(value == Swipe.FIVE_UP && fastDoubleSwipe)) {
             callback.onNotify(true, Earcons.Sound.MOVE);
             speak(GesturePractice.describe(context, value));
+            return true;
+        }
+        if (emojiOpen && handleEmojiSwipe(context, value)) {
+            lastSwipe = value;
             return true;
         }
         return performSwipe(context, value, fastDoubleSwipe);
@@ -664,6 +688,12 @@ public class ActionHandler {
             callback.onSetDots(false, false);
             return;
         }
+        // While emoji are open braille is typed into the emoji search.
+        if (emojiOpen) {
+            typeEmojiSearch(context, value);
+            callback.onSetDots(false, false);
+            return;
+        }
         String result;
         if ((result = listener.handleTypedCharacter(value)) == null) {
             // IME couldn't handle the dot pattern propergate the error to the
@@ -731,9 +761,16 @@ public class ActionHandler {
         if (action == null) {
             return;
         }
+        if (emojiOpen && handleEmojiAction(context, action)) {
+            return;
+        }
         if (readingGranularity == ReadingGranularity.SPELLING
                 && handleSpellingAction(context, action)) {
             callback.onNotify(true, Earcons.Sound.SELECT);
+            return;
+        }
+        if (readingGranularity == ReadingGranularity.CLIPBOARD
+                && handleClipboardAction(context, action)) {
             return;
         }
 
@@ -1026,13 +1063,350 @@ public class ActionHandler {
 
     private void changeGranularity(Context context, int step) {
         ReadingGranularity[] values = ReadingGranularity.values();
-        int count = values.length;
-        if (!spellChecker.isSpellCheckAvailable()) {
-            count--; // SPELLING is last and needs a spell checker.
-        }
-        int index = (readingGranularity.ordinal() + step + count) % count;
+        int index = readingGranularity.ordinal();
+        do {
+            index = (index + step + values.length) % values.length;
+        } while (!isAvailable(values[index]));
         readingGranularity = values[index];
-        speak(context.getString(readingGranularity.resource));
+        String message = context.getString(readingGranularity.resource);
+
+        // Each visit reads the history from the top.
+        clipboardPosition = -1;
+        if (readingGranularity == ReadingGranularity.CLIPBOARD) {
+            // Copied while the keyboard wasn't running.
+            clipboardHistory.addCurrentClip();
+            if (clipboardHistory.getItems().isEmpty()) {
+                message = context.getString(R.string.clipboard_history_empty);
+            }
+        }
+        speak(message);
+    }
+
+    private boolean isAvailable(ReadingGranularity granularity) {
+        switch (granularity) {
+        case SPELLING:
+            return spellChecker.isSpellCheckAvailable();
+        case CLIPBOARD:
+            return clipboardHistory.isEnabled();
+        default:
+            return true;
+        }
+    }
+
+    /**
+     * Opens or closes emoji when dots 1 and 4 are held still, in every
+     * gesture style.
+     *
+     * @return false if the hold should be typed as a cell instead, such as
+     *         in the tutorial.
+     */
+    public boolean handleEmojiShortcut(Context context) {
+        if (voiceInput.isListening()) {
+            return true;
+        }
+        if (menuPosition >= 0 || tutorial != null) {
+            return false;
+        }
+        lastSwipe = Swipe.NONE;
+        if (GesturePractice.isOn(context)) {
+            callback.onNotify(true, Earcons.Sound.MOVE);
+            speak(context.getString(R.string.practice_emoji_shortcut));
+            return true;
+        }
+        toggleEmoji(context);
+        return true;
+    }
+
+    // Opens emoji at the group last browsed, or closes them.
+    private void toggleEmoji(Context context) {
+        emojiCells.clear();
+        if (emojiOpen) {
+            emojiOpen = false;
+            callback.onNotify(true, Earcons.Sound.MENU_CLOSE);
+            speak(context.getString(R.string.emoji_closed));
+            return;
+        }
+        // A contracted word still being typed goes to the text first.
+        listener.finishComposingText();
+        emojiOpen = true;
+        showEmojiGroup();
+        callback.onNotify(true, Earcons.Sound.MENU_OPEN);
+        speak(String.format(context.getString(R.string.emoji_opened),
+                describeEmojiGroup(context)));
+    }
+
+    private void showEmojiGroup() {
+        emojiList = emojiSearch.getGroup(listener.getLocale(), emojiGroup);
+        emojiPosition = 0;
+    }
+
+    // The group's name and its first emoji, as heard when it is chosen.
+    private String describeEmojiGroup(Context context) {
+        return String.format(context.getString(R.string.emoji_group),
+                context.getString(EmojiSearch.GROUP_NAMES[emojiGroup]),
+                describeEmoji(context));
+    }
+
+    // The emoji at the position, for example "smiling face, 3 of 40".
+    private String describeEmoji(Context context) {
+        if (emojiList.isEmpty()) {
+            return String.format(context.getString(R.string.emoji_none),
+                    getEmojiQuery());
+        }
+        String emoji = String.format(context.getString(R.string.list_item),
+                emojiList.get(emojiPosition).name, emojiPosition + 1,
+                emojiList.size());
+        if (emojiCells.isEmpty()) {
+            return emoji;
+        }
+        return String.format(context.getString(R.string.emoji_result),
+                getEmojiQuery(), emoji);
+    }
+
+    private void moveEmoji(Context context, int step) {
+        if (!emojiList.isEmpty()) {
+            emojiPosition = (emojiPosition + step + emojiList.size())
+                    % emojiList.size();
+        }
+        callback.onNotify(true, Earcons.Sound.MOVE);
+        speak(describeEmoji(context));
+    }
+
+    // Goes to the next or previous group, leaving any search.
+    private void changeEmojiGroup(Context context, int step) {
+        int groups = EmojiSearch.GROUP_NAMES.length;
+        emojiGroup = (emojiGroup + step + groups) % groups;
+        emojiCells.clear();
+        showEmojiGroup();
+        callback.onNotify(true, Earcons.Sound.TOGGLE);
+        speak(describeEmojiGroup(context));
+    }
+
+    // Adds a typed cell to the emoji search and says the best emoji found.
+    private void typeEmojiSearch(Context context, byte cell) {
+        emojiCells.add(cell);
+        if (!searchEmoji()) {
+            emojiCells.remove(emojiCells.size() - 1);
+            searchEmoji();
+            callback.onNotify(false, Earcons.Sound.ERROR);
+            speak(context.getString(R.string.unknown_character));
+            return;
+        }
+        callback.onNotify(true,
+                cell == 0 ? Earcons.Sound.SPACE : Earcons.Sound.TYPE);
+        speak(describeEmoji(context));
+    }
+
+    // Deletes the last cell of the emoji search. Returns false if there is
+    // no search.
+    private boolean deleteEmojiCell(Context context) {
+        if (emojiCells.isEmpty()) {
+            return false;
+        }
+        emojiCells.remove(emojiCells.size() - 1);
+        searchEmoji();
+        callback.onNotify(true, Earcons.Sound.DELETE);
+        speak(emojiCells.isEmpty() ? describeEmojiGroup(context)
+                : describeEmoji(context));
+        return true;
+    }
+
+    // Clears the emoji search, back to the group. Returns false if there is
+    // no search.
+    private boolean clearEmojiSearch(Context context) {
+        if (emojiCells.isEmpty()) {
+            return false;
+        }
+        emojiCells.clear();
+        searchEmoji();
+        callback.onNotify(true, Earcons.Sound.DELETE);
+        speak(context.getString(R.string.emoji_search_cleared) + " "
+                + describeEmojiGroup(context));
+        return true;
+    }
+
+    // Writes the emoji heard to the text. Emoji stay open for the next one.
+    private void insertEmoji(Context context) {
+        if (emojiList.isEmpty()) {
+            callback.onNotify(false, Earcons.Sound.ERROR);
+            speak(describeEmoji(context));
+            return;
+        }
+        EmojiSearch.Emoji emoji = emojiList.get(emojiPosition);
+        listener.pasteText(emoji.emoji);
+        if (!emojiCells.isEmpty()) {
+            emojiCells.clear();
+            searchEmoji();
+        }
+        callback.onNotify(true, Earcons.Sound.SELECT);
+        speak(String.format(context.getString(R.string.emoji_inserted),
+                emoji.name));
+    }
+
+    // Lists the emoji named by the cells typed, or the group without a
+    // search. Returns false if the cells can't be translated.
+    private boolean searchEmoji() {
+        if (emojiCells.isEmpty()) {
+            showEmojiGroup();
+            return true;
+        }
+        String query = getEmojiQuery();
+        if (query == null) {
+            return false;
+        }
+        emojiList = emojiSearch.search(listener.getLocale(), query);
+        emojiPosition = 0;
+        return true;
+    }
+
+    // The search typed. Contractions are left out, as names are searched
+    // as they are typed: with a contracted table the cells are read with
+    // the uncontracted table of its language, so "s" is "s", not "so".
+    private String getEmojiQuery() {
+        Byte[] cells = emojiCells.toArray(new Byte[emojiCells.size()]);
+        String letters = listener.backTranslate(cells, true);
+        return letters != null ? letters : listener.backTranslate(cells,
+                false);
+    }
+
+    // The TalkBack gestures while emoji are open, as in a reading
+    // granularity: one finger up and down swipes go through the emoji and
+    // three finger right and left swipes through the groups. One finger
+    // left and right delete from and space the search, and two finger
+    // swipes right and left insert the emoji and clear the search. Returns
+    // false for gestures that keep their usual meaning.
+    private boolean handleEmojiAction(Context context,
+            TalkBackGesture.Action action) {
+        switch (action) {
+        case MOVE_CURSOR_BACKWARD:
+            moveEmoji(context, -1);
+            return true;
+        case MOVE_CURSOR_FORWARD:
+            moveEmoji(context, 1);
+            return true;
+        case PREVIOUS_GRANULARITY:
+            changeEmojiGroup(context, -1);
+            return true;
+        case NEXT_GRANULARITY:
+            changeEmojiGroup(context, 1);
+            return true;
+        case DELETE_CHARACTER:
+            return deleteEmojiCell(context);
+        case ADD_SPACE:
+            if (emojiCells.isEmpty()) {
+                return false;
+            }
+            typeEmojiSearch(context, (byte) 0);
+            return true;
+        case ADD_NEWLINE:
+            insertEmoji(context);
+            return true;
+        case DELETE_WORD:
+            return clearEmojiSearch(context);
+        default:
+            return false;
+        }
+    }
+
+    // The classic gestures while emoji are open, like moving and reading by
+    // character and word: dot 1 goes through the emoji and dot 2 through
+    // the groups. Dot 4 down inserts the emoji, dot 4 left and right delete
+    // from and space the search, and dot 5 left clears it. Returns false
+    // for gestures that keep their usual meaning.
+    private boolean handleEmojiSwipe(Context context, Swipe swipe) {
+        switch (swipe) {
+        case ONE_LEFT:
+            moveEmoji(context, -1);
+            return true;
+        case ONE_RIGHT:
+            moveEmoji(context, 1);
+            return true;
+        case ONE_UP:
+            moveEmoji(context, 0);
+            return true;
+        case TWO_LEFT:
+            changeEmojiGroup(context, -1);
+            return true;
+        case TWO_RIGHT:
+            changeEmojiGroup(context, 1);
+            return true;
+        case TWO_UP:
+            callback.onNotify(true, Earcons.Sound.MOVE);
+            speak(emojiCells.isEmpty() ? describeEmojiGroup(context)
+                    : describeEmoji(context));
+            return true;
+        case FOUR_DOWN:
+            insertEmoji(context);
+            return true;
+        case FOUR_LEFT:
+            return deleteEmojiCell(context);
+        case FOUR_RIGHT:
+            if (emojiCells.isEmpty()) {
+                return false;
+            }
+            typeEmojiSearch(context, (byte) 0);
+            return true;
+        case FIVE_LEFT:
+            return clearEmojiSearch(context);
+        default:
+            return false;
+        }
+    }
+
+    // In the clipboard history granularity one finger up and down swipes
+    // read the history, newest first, confirming a suggestion pastes the
+    // item read and undoing one forgets it. Returns false for gestures that
+    // keep their usual meaning.
+    private boolean handleClipboardAction(Context context,
+            TalkBackGesture.Action action) {
+        List<String> items = clipboardHistory.getItems();
+        clipboardPosition = Math.min(clipboardPosition, items.size() - 1);
+        switch (action) {
+        case MOVE_CURSOR_BACKWARD:
+        case MOVE_CURSOR_FORWARD:
+            callback.onNotify(true, Earcons.Sound.MOVE);
+            if (items.isEmpty()) {
+                speak(context.getString(R.string.clipboard_history_empty));
+                return true;
+            }
+            if (action == TalkBackGesture.Action.MOVE_CURSOR_FORWARD) {
+                clipboardPosition = (clipboardPosition + 1) % items.size();
+            } else if (clipboardPosition <= 0) {
+                clipboardPosition = items.size() - 1;
+            } else {
+                clipboardPosition--;
+            }
+            speak(String.format(context.getString(R.string.list_item),
+                    items.get(clipboardPosition), clipboardPosition + 1,
+                    items.size()));
+            return true;
+        case ADD_NEWLINE: // Confirm: paste the item.
+            if (clipboardPosition < 0) {
+                callback.onNotify(false, Earcons.Sound.ERROR);
+                speak(context.getString(items.isEmpty()
+                        ? R.string.clipboard_history_empty
+                        : R.string.clipboard_choose));
+                return true;
+            }
+            listener.pasteText(items.get(clipboardPosition));
+            callback.onNotify(true, Earcons.Sound.SELECT);
+            speak(context.getString(R.string.pasted));
+            return true;
+        case DELETE_WORD: // Undo: forget the item.
+            if (clipboardPosition < 0) {
+                return false; // Deletes from the text.
+            }
+            clipboardHistory.remove(items.get(clipboardPosition));
+            int left = items.size() - 1;
+            // The next swipe down reads the item that took its place.
+            clipboardPosition--;
+            callback.onNotify(true, Earcons.Sound.DELETE);
+            speak(context.getString(left == 0 ? R.string.clipboard_removed_last
+                    : R.string.clipboard_removed));
+            return true;
+        default:
+            return false;
+        }
     }
 
     // In the spelling granularity TalkBack's typo correction gestures apply.
@@ -1090,6 +1464,9 @@ public class ActionHandler {
     private String getMenuLabel(Context context, MenuItem item) {
         if (item == MenuItem.TUTORIAL && tutorial != null) {
             return context.getString(R.string.menu_stop_tutorial);
+        }
+        if (item == MenuItem.EMOJI && emojiOpen) {
+            return context.getString(R.string.menu_close_emoji);
         }
         return context.getString(item.resource);
     }
@@ -1321,6 +1698,9 @@ public class ActionHandler {
         switch (item) {
         case VOICE_INPUT:
             doVoiceInput(context, true);
+            break;
+        case EMOJI:
+            toggleEmoji(context);
             break;
         case AUTO_CORRECT:
             boolean correct = Options.switchBooleanPreference(context,

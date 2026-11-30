@@ -121,6 +121,20 @@ public interface KeyboardListener {
     String deleteHeldCell();
 
     /**
+     * Back translates cells with the active table without writing them to
+     * the text, such as an emoji search typed in braille.
+     *
+     * @param cells
+     *            The cells, as for handleTypedCharacter(). 0 is a space.
+     * @param uncontracted
+     *            Whether to use the uncontracted table of the active
+     *            contracted table's language instead.
+     * @return The text, or null if the cells can't be translated or there
+     *         is no such uncontracted table.
+     */
+    String backTranslate(Byte[] cells, boolean uncontracted);
+
+    /**
      * Determine if the active input session pertains to a password typed field.
      * 
      * @return true if it's a password field otherwise false.
@@ -294,6 +308,12 @@ public interface KeyboardListener {
      *            be placed before the text.
      */
     void commitText(String text, int newCursorPosition);
+
+    /**
+     * Writes text at the cursor exactly as it is, without capitalising it,
+     * leaving the cursor after it.
+     */
+    void pasteText(String text);
 
     void finishComposingText();
 

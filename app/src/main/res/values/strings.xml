@@ -151,6 +151,10 @@
     <string name="pref_keyboard_style_title">Keyboard style</string>
     <string name="pref_privacy_summary">When enabled blacks out the screen as you type for privacy.</string>
     <string name="pref_privacy_title">Privacy screen</string>
+    <string name="pref_clipboard_history_key" translatable="false">CLIPBOARD_HISTORY</string>
+    <string name="pref_clipboard_history_default" translatable="false">true</string>
+    <string name="pref_clipboard_history_title">Clipboard history</string>
+    <string name="pref_clipboard_history_summary">Remember the last 25 texts copied, to paste them again from the clipboard history granularity of the TalkBack gestures. Text marked as sensitive, such as passwords, is never kept. Turning this off forgets the history.</string>
     <string name="pref_show_circles_summary">When enabled small circles are displayed to indicate the on screen position of each Braille dot</string>
     <string name="pref_show_circles_title">Show circles on screen?</string>
     <string name="pref_swipe_sensitivity_summary">Choose the sensitivity of swipe gestures.</string>
@@ -344,6 +348,40 @@
     <string name="granularity_words">Words</string>
     <string name="granularity_lines">Lines</string>
     <string name="granularity_spelling">Spelling corrections</string>
+    <string name="granularity_clipboard">Clipboard history</string>
+    <!-- Emoji, opened from the keyboard menu or by holding dots 1 and 4. -->
+    <string name="menu_emoji">Emoji</string>
+    <string name="menu_close_emoji">Close emoji</string>
+    <!-- %s is the group and its first emoji, for example "Emoji. Smileys and emotion. grinning face, 1 of 171". -->
+    <string name="emoji_opened">Emoji. %s</string>
+    <string name="emoji_closed">Emoji closed</string>
+    <!-- %1$s is a group and %2$s an emoji in it, for example "Animals and nature. monkey face, 1 of 160". -->
+    <string name="emoji_group">%1$s. %2$s</string>
+    <!-- %1$s is the search typed and %2$s an emoji found, for example "smi: grinning face, 1 of 40". -->
+    <string name="emoji_result">%1$s: %2$s</string>
+    <!-- %s is the search typed. -->
+    <string name="emoji_none">No emoji for %s</string>
+    <string name="emoji_search_cleared">Search cleared.</string>
+    <!-- %s is the name of the emoji. -->
+    <string name="emoji_inserted">%s inserted</string>
+    <string name="practice_emoji_shortcut">Open or close emoji. Hold dots 1 and 4</string>
+    <!-- The groups of emoji, as in the Unicode emoji list. -->
+    <string name="emoji_group_smileys">Smileys and emotion</string>
+    <string name="emoji_group_people">People and body</string>
+    <string name="emoji_group_animals">Animals and nature</string>
+    <string name="emoji_group_food">Food and drink</string>
+    <string name="emoji_group_travel">Travel and places</string>
+    <string name="emoji_group_activities">Activities</string>
+    <string name="emoji_group_objects">Objects</string>
+    <string name="emoji_group_symbols">Symbols</string>
+    <string name="emoji_group_flags">Flags</string>
+    <!-- Clipboard history granularity. -->
+    <string name="clipboard_history_empty">Clipboard history is empty</string>
+    <string name="clipboard_choose">Swipe down to choose a clip</string>
+    <string name="clipboard_removed">Removed from clipboard history</string>
+    <string name="clipboard_removed_last">Removed. Clipboard history is empty</string>
+    <!-- %1$s is an item, %2$d its position and %3$d the number of items. -->
+    <string name="list_item">%1$s, %2$d of %3$d</string>
     <!-- Items of the keyboard menu. -->
     <string name="menu_read_all">Read all text</string>
     <string name="menu_switch_grade">Switch computer and literary braille</string>

@@ -96,6 +96,8 @@ public class BrailleIME extends InputMethodService implements KeyboardListener {
     @Override
     public void onCreate() {
         super.onCreate();
+        // Only the default keyboard hears of text copied in other apps.
+        ClipboardHistory.get(this).start();
         if (brailleParser == null) {
             brailleParser = new BrailleParser(this,
                     new BrailleParser.BrailleParserListener() {
@@ -315,6 +317,7 @@ public class BrailleIME extends InputMethodService implements KeyboardListener {
     @Override
     public void onDestroy() {
         TouchPassthroughService.clearKeyboardRegion();
+        ClipboardHistory.get(this).stop();
         super.onDestroy();
         if (brailleParser != null) {
             brailleParser.destroy();
@@ -560,6 +563,15 @@ public class BrailleIME extends InputMethodService implements KeyboardListener {
             return text != null ? stringDifference(oldText, text) : null;
         }
         return null;
+    }
+
+    @Override
+    public String backTranslate(Byte[] cells, boolean uncontracted) {
+        if (brailleParser == null) {
+            return null;
+        }
+        return uncontracted ? brailleParser.backTranslateUncontracted(cells)
+                : brailleParser.backTranslate(this, cells);
     }
 
     // Holds a cell of a contracted word and returns what it adds to the word.
@@ -1054,5 +1066,18 @@ public class BrailleIME extends InputMethodService implements KeyboardListener {
         updateShiftState();
         text = capitalise(text.subSequence(0, text.length())).toString();
         ic.commitText(text, newCursorPosition);
+    }
+
+    @Override
+    public void pasteText(String text) {
+        finishComposingText();
+        InputConnection ic = getCurrentInputConnection();
+        if (selectAll) {
+            toggleMark();
+            selectAll = false;
+        }
+        if (ic != null) {
+            ic.commitText(text, 1);
+        }
     }
 }

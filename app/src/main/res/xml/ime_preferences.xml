@@ -238,6 +238,11 @@
          android:summary="@string/pref_privacy_summary"
          android:defaultValue="@string/pref_privacy_default" />
          <CheckBoxPreference
+         android:key="@string/pref_clipboard_history_key"
+         android:title="@string/pref_clipboard_history_title"
+         android:summary="@string/pref_clipboard_history_summary"
+         android:defaultValue="@string/pref_clipboard_history_default" />
+         <CheckBoxPreference
          android:key="@string/pref_voice_shortcut_key"
          android:title="@string/pref_voice_shortcut_title"
          android:summary="@string/pref_voice_shortcut_summary"

@@ -82,6 +82,21 @@
 <p>The tutorial teaches typing and the main gestures of your <a href="#settings-keyboard">gesture style</a>, one at a time. To start it, swipe up with three fingers to open the <a href="#talkback-menu">keyboard menu</a> and choose <strong>Start tutorial</strong>. Each step tells you what to do, for example "Swipe dot 4 right to type a space". When you get it right you hear "Well done" and the next step. Otherwise you hear what the keyboard felt, such as "That was dots 1 4", and the step again.</p>
 <p>Until the tutorial ends, typing and gestures don't change your text. It ends by itself after the last step. To stop it before then, open the keyboard menu again and choose <strong>Stop tutorial</strong>. It also stops when the keyboard closes.</p>
 
+<h3 id="emoji">4.6 Inserting emoji</h3>
+<p>To open emoji, hold dots 1 and 4 still for about a second and lift them, with any gesture style. Or choose <strong>Emoji</strong> in the <a href="#talkback-menu">keyboard menu</a>. You hear the group, its first emoji and how many it has, for example "Emoji. Smileys and emotion. grinning face, 1 of 171". The groups are those of the Unicode emoji list: smileys and emotion, people and body, animals and nature, food and drink, travel and places, activities, objects, symbols and flags.</p>
+<p>While emoji are open, braille you type searches for an emoji instead of going into the text. Type a name or a word that describes it, such as "smile", "heart" or "cat", in the language of your braille table. After each cell you hear the search, the best emoji and how many were found, for example "smi: grinning face, 1 of 40". Emoji whose name or a keyword is what you typed come first. The search is always read without contractions, letter by letter, even with a contracted table, so "s" is "s" rather than "so". Languages without emoji names search in English.</p>
+<table>
+  <tr><th scope="col">Action</th><th scope="col">TalkBack gestures</th><th scope="col">Classic gestures</th></tr>
+  <tr><td>Next or previous emoji</td><td>Swipe down or up with one finger</td><td>Swipe dot 1 right or left</td></tr>
+  <tr><td>Next or previous group</td><td>Swipe right or left with three fingers, as when changing the reading granularity</td><td>Swipe dot 2 right or left</td></tr>
+  <tr><td>Say the emoji or group again</td><td></td><td>Swipe dot 1 or dot 2 up</td></tr>
+  <tr><td>Insert the emoji</td><td>Swipe right with two fingers</td><td>Swipe dot 4 down</td></tr>
+  <tr><td>Delete the last cell of the search</td><td>Swipe left with one finger</td><td>Swipe dot 4 left</td></tr>
+  <tr><td>Space between words of the search</td><td>Swipe right with one finger</td><td>Swipe dot 4 right</td></tr>
+  <tr><td>Clear the search, back to the group</td><td>Swipe left with two fingers</td><td>Swipe dot 5 left</td></tr>
+  <tr><td>Close emoji</td><td colspan="2">Hold dots 1 and 4 again, or choose <strong>Close emoji</strong> in the keyboard menu</td></tr>
+</table>
+<p>Emoji stay open after inserting one, so you can insert more. Changing group leaves the search. With no search typed, the delete and space gestures change the text as usual, and other gestures, such as submitting or hiding the keyboard, work as usual. With the mixed gesture style, use the classic one finger gestures, including dot 2 for the groups, and the TalkBack two finger ones. Emoji close when the keyboard closes.</p>
 <h2 id="gestures">5. Classic swipe gestures</h2>
 <p>These are the original Soft Braille Keyboard gestures, used unless you choose the <a href="#talkback-gestures">TalkBack gestures</a>. Each dot can be swiped left, right, up or down. Some gestures hold one dot still while another finger swipes. Dots on the left (1, 2, 3) move and read by character, word and line; dots on the right (4, 5, 6) delete by the same amounts.</p>
 <h3 id="gestures-moving">5.1 Moving around the text</h3>
@@ -134,6 +149,7 @@
   <tr><td>Shrink the keyboard</td><td>Hold dot 1, swipe any right hand finger left</td></tr>
   <tr><td>Character, word and line count</td><td>Hold dot 1, swipe any right hand finger down</td></tr>
   <tr><td>Keyboard menu</td><td>Swipe up with three fingers. See <a href="#talkback-menu">the keyboard menu</a>.</td></tr>
+  <tr><td>Open or close <a href="#emoji">emoji</a></td><td>Hold dots 1 and 4 still for about a second, then lift</td></tr>
   <tr><td>Next or previous spelling suggestion</td><td>Hold dot 4, swipe any left hand finger down or up</td></tr>
 </table>
 <p>Moving through spelling suggestions replaces the word with the suggestion. Keep going until you hear the original word to put it back.</p>
@@ -167,8 +183,9 @@
   <tr><td>Keyboard menu</td><td>Swipe up with three fingers</td></tr>
   <tr><td>Switch to the next keyboard</td><td>Swipe down with three fingers</td></tr>
   <tr><td>Next or previous reading granularity</td><td>Swipe right or left with three fingers</td></tr>
+  <tr><td>Open or close <a href="#emoji">emoji</a></td><td>Hold dots 1 and 4 still for about a second, then lift</td></tr>
 </table>
-<p>The reading granularities are characters, words, lines and spelling corrections.</p>
+<p>The reading granularities are characters, words, lines, <a href="#talkback-spelling">spelling corrections</a> and <a href="#talkback-clipboard">clipboard history</a>.</p>
 <p>A new line is always added as text, so it never sends a message, even in apps that send when you press enter. In a field that holds a single line, such as a search box, you hear "Single line field" instead. To send or search, swipe up with two fingers. The keyboard stays open, so you can type the next message straight away; apps such as search boxes close it themselves when they are done. A field that holds many lines and has no send button of its own, as in some messaging apps, has nothing to submit, so you hear "No action available".</p>
 <h3 id="talkback-cursor">7.2 Moving the cursor</h3>
 <table>
@@ -199,8 +216,17 @@
   <tr><td>Confirm the suggestion</td><td>Swipe right with two fingers</td></tr>
   <tr><td>Undo, restoring the original word</td><td>Swipe left with two fingers</td></tr>
 </table>
-<h3 id="talkback-menu">7.5 The keyboard menu</h3>
-<p>Swipe up with three fingers to open the keyboard menu, with every gesture style. It has the features that have no TalkBack gesture: read all text, braille type (computer or literary), braille table, voice input, shrink the keyboard, word count, keyboard echo, keyboard feedback, auto-capitalisation, auto-correct, speak passwords, privacy screen, <a href="#practice">gesture practice</a>, the <a href="#tutorial">tutorial</a>, settings and this guide.</p>
+<h3 id="talkback-clipboard">7.5 Clipboard history</h3>
+<p>The keyboard remembers the last 25 texts copied in any app while it is your keyboard, newest first. Swipe right or left with three fingers until you hear "Clipboard history". Then:</p>
+<table>
+  <tr><th scope="col">Action</th><th scope="col">Gesture</th></tr>
+  <tr><td>Read the next or previous clip</td><td>Swipe down or up with one finger</td></tr>
+  <tr><td>Paste the clip you heard at the cursor</td><td>Swipe right with two fingers, as when confirming a spelling suggestion</td></tr>
+  <tr><td>Remove the clip you heard from the history</td><td>Swipe left with two fingers</td></tr>
+</table>
+<p>Each clip is read with its place in the history, for example "meet at six, 1 of 4". Typing and the other gestures work as usual. Text that the copying app marks as sensitive, such as passwords from a password manager, isn't remembered. The history stays on the phone, isn't backed up, and is forgotten when you turn off <strong>Clipboard history</strong> in <a href="#settings-misc">settings</a>; this granularity is then left out.</p>
+<h3 id="talkback-menu">7.6 The keyboard menu</h3>
+<p>Swipe up with three fingers to open the keyboard menu, with every gesture style. It has the features that have no TalkBack gesture: read all text, braille type (computer or literary), braille table, voice input, <a href="#emoji">emoji</a>, shrink the keyboard, word count, keyboard echo, keyboard feedback, auto-capitalisation, auto-correct, speak passwords, privacy screen, <a href="#practice">gesture practice</a>, the <a href="#tutorial">tutorial</a>, settings and this guide.</p>
 <p>With TalkBack or another screen reader on, the menu opens on screen over the keyboard, and you explore it with the screen reader like any other dialog. Touches go to the screen reader while it is open.</p>
 <ul>
   <li>Double tap an action, such as <strong>Read all text</strong>, to close the menu and do it.</li>
@@ -216,22 +242,22 @@
   <li>Swipe right with one finger to choose the item.</li>
   <li>Swipe left with one finger to close the menu.</li>
 </ul>
-<h3 id="mixed-gestures">7.6 Mixed gestures</h3>
+<h3 id="mixed-gestures">7.7 Mixed gestures</h3>
 <p>The mixed gesture style combines both sets. Choose <strong>Mixed</strong> in <strong>Gesture style</strong>.</p>
 <ul>
   <li>Gestures that swipe with <strong>one finger</strong>, with or without holding a dot, are the <a href="#gestures">classic gestures</a>. For example swipe dot 4 left to delete, dot 1 right for the next character and dot 2 up to read the word.</li>
   <li>Gestures that swipe with <strong>two or three fingers</strong> are the TalkBack gestures: new line, delete word, submit, hide the keyboard, the keyboard menu, switch keyboard, and all the selection and clipboard gestures, including those that hold a dot.</li>
 </ul>
-<p>The two sets never overlap, because the classic gestures always swipe with a single finger. Reading granularity and correcting spelling with one finger are TalkBack features that need one finger swipes, so they are not available in this style; use the classic gestures of dots 1, 2 and 3 and the hold dot 4 spelling gestures instead. While the keyboard menu is open, it is navigated with one finger as described above.</p>
+<p>The two sets never overlap, because the classic gestures always swipe with a single finger. Reading granularity, correcting spelling with one finger and clipboard history are TalkBack features that need one finger swipes, so they are not available in this style; use the classic gestures of dots 1, 2 and 3 and the hold dot 4 spelling gestures instead. While the keyboard menu is open, it is navigated with one finger as described above.</p>
 
-<h3 id="talkback-differences">7.7 Differences from the TalkBack braille keyboard</h3>
+<h3 id="talkback-differences">7.8 Differences from the TalkBack braille keyboard</h3>
 <ul>
   <li>Calibrate with three fingers of each hand as described in <a href="#calibration">calibrating the keyboard</a>.</li>
   <li>The keyboard menu has different items from TalkBack's help and other actions dialog.</li>
   <li>Custom gesture assignments of TalkBack are not copied; the default TalkBack gestures are used.</li>
 </ul>
 
-<h3 id="practice">7.8 Practising gestures</h3>
+<h3 id="practice">7.9 Practising gestures</h3>
 <p>Gesture practice lets you learn the gestures without changing your text. While it is on, every gesture says what it does and how it was recognised instead of doing it, for example "New line. swipe right with two fingers" or "Delete character. swipe dot 4 left". A gesture that does nothing tells you what the keyboard felt, for example "No action. swipe up with four fingers", which helps when a finger isn't being counted. Typing braille still works, so you can practise typing too.</p>
 <ul>
   <li>Turn it on or off in the keyboard menu (swipe up with three fingers) with <strong>Gesture practice</strong>, or <strong>Turn gesture practice on or off</strong> in the spoken menu. The menu still opens while practising.</li>
@@ -290,6 +316,7 @@
   <li><strong>Remove an imported dictionary.</strong> Lists the dictionaries you imported to remove one.</li>
   <li><strong>Double-space period.</strong> Two quick spaces type a full stop and a space.</li>
   <li><strong>Privacy screen.</strong> Blacks out the screen while you type.</li>
+  <li><strong>Clipboard history.</strong> Remembers the last 25 texts copied, to paste them again from the <a href="#talkback-clipboard">clipboard history</a> granularity. Sensitive text such as passwords is never kept. Turning it off forgets the history. It is on by default.</li>
   <li><strong>Voice input shortcut.</strong> Hold one finger still for two seconds to start dictation.</li>
   <li><strong>Offer another keyboard without a screen reader.</strong> When the keyboard opens while TalkBack or another screen reader is off, it asks whether to switch to another keyboard. This is useful when someone who can see uses the device. Choosing to keep the braille keyboard stops the question until a screen reader has been turned on again. It is off by default.</li>
   <li><strong>Vibrate when keyboard closes.</strong></li>

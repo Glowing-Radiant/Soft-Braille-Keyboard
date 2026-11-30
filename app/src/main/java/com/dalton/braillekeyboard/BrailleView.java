@@ -75,6 +75,8 @@ public class BrailleView extends View {
     private static final long LONG_VIBRATION = 300;
     private static final long MEDIUM_VIBRATION = 125;
     private static final byte NO_DOTS = 0;
+    // Dots 1 and 4, held to open emoji.
+    private static final byte DOTS_1_4 = 0x09;
     private static final long LONG_HOLD_DELAY = 1200;
     private static final long QUICK_VIBRATION = 25;
     // Phones' multi-finger system gestures, like screenshots, use three or
@@ -473,7 +475,7 @@ public class BrailleView extends View {
             break;
         case MotionEvent.ACTION_HOVER_EXIT:
         case MotionEvent.ACTION_UP:
-            if (!handleVoiceInput()) {
+            if (!handleVoiceInput() && !handleEmojiShortcut()) {
                 GestureStyle style = getGestureStyle();
                 if (pad != null && pressedDotString() != NO_DOTS
                         && style == GestureStyle.TALKBACK) {
@@ -1108,6 +1110,22 @@ public class BrailleView extends View {
             return true;
         }
         return false;
+    }
+
+    // Holding dots 1 and 4 still opens or closes emoji, in every gesture
+    // style. Returns true if the touch was that.
+    private boolean handleEmojiShortcut() {
+        if (pad == null || requiredTouchTime == 0
+                || System.currentTimeMillis() <= requiredTouchTime
+                || countDotsDown(dotsDown) != 2) {
+            return false;
+        }
+        setDots();
+        if (pressedDotString() != DOTS_1_4 || TalkBackGesture
+                .countSwipingFingers(getDotDirections()) != 0) {
+            return false;
+        }
+        return actionHandler.handleEmojiShortcut(getContext());
     }
 
     private static class DisplayParams {
