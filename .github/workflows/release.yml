@@ -98,10 +98,13 @@ jobs:
         apk="SoftBrailleKeyboard-$VERSION_NAME.apk"
         cp app/build/outputs/apk/release/app-release.apk "$apk"
         sha256sum "$apk" > "$apk.sha256"
+        # Same APK under a fixed name, so the website can link to
+        # releases/latest/download/SoftBrailleKeyboard.apk and never go stale.
+        cp "$apk" SoftBrailleKeyboard.apk
         prerelease=""
         if [[ "$VERSION_NAME" == *-* ]]; then prerelease="--prerelease"; fi
         # The release notes, followed by GitHub's link to the changes.
-        gh release create "v$VERSION_NAME" "$apk" "$apk.sha256" \
+        gh release create "v$VERSION_NAME" "$apk" "$apk.sha256" SoftBrailleKeyboard.apk \
           --title "Soft Braille Keyboard $VERSION_NAME" \
           --notes-file "release-notes/$VERSION_NAME.md" \
           --target "$GITHUB_SHA" --generate-notes $prerelease
