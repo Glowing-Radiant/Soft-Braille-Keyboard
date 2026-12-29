@@ -214,14 +214,14 @@ public class ActionHandler {
     /**
      * The reading granularities cycled by TalkBack's three finger left and
      * right swipes. One finger up and down swipes move by the current one,
-     * or through the spelling suggestions or clipboard history.
+     * or through the clipboard history or spelling suggestions.
      */
     private enum ReadingGranularity {
         CHARACTER(R.string.granularity_characters, Granularity.CHARACTER), WORD(
                 R.string.granularity_words, Granularity.WORD), LINE(
-                R.string.granularity_lines, Granularity.LINE), SPELLING(
-                R.string.granularity_spelling, null), CLIPBOARD(
-                R.string.granularity_clipboard, null);
+                R.string.granularity_lines, Granularity.LINE), CLIPBOARD(
+                R.string.granularity_clipboard, null), SPELLING(
+                R.string.granularity_spelling, null);
 
         public final int resource;
         public final Granularity granularity;
