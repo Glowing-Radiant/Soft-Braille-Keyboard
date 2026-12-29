@@ -313,12 +313,16 @@
     <string name="pref_speech_rate_key" translatable="false">SPEECH_RATE</string>
     <string name="pref_speech_pitch_key" translatable="false">SPEECH_PITCH</string>
     <string name="pref_speech_volume_key" translatable="false">SPEECH_VOLUME</string>
+    <string name="pref_speech_media_volume_key" translatable="false">SPEECH_MEDIA_VOLUME</string>
+    <string name="pref_speech_media_volume_default" translatable="false">false</string>
     <string name="pref_speech_test_key" translatable="false">SPEECH_TEST</string>
     <string name="pref_tts_engine_settings_key" translatable="false">TTS_ENGINE_SETTINGS</string>
     <string name="pref_tts_system_settings_key" translatable="false">TTS_SYSTEM_SETTINGS</string>
     <string name="pref_speech_rate_title">Speech rate</string>
     <string name="pref_speech_pitch_title">Pitch</string>
     <string name="pref_speech_volume_title">Volume</string>
+    <string name="pref_speech_media_volume_title">Use the media volume</string>
+    <string name="pref_speech_media_volume_summary">The keyboard\'s voice follows the media volume instead of the accessibility volume</string>
     <string name="pref_speech_test_title">Test speech</string>
     <string name="pref_speech_test_summary">Play a sample with these settings</string>
     <string name="pref_tts_engine_settings_title">Engine settings</string>

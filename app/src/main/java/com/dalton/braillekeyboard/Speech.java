@@ -71,13 +71,8 @@ public class Speech {
     private static final long SCREEN_READER_CHECK_MS = 1000;
     private static TextToSpeech tts;
 
-    // Speak on the accessibility stream so the keyboard follows the
-    // accessibility volume like TalkBack does, rather than the media volume.
-    private static final AudioAttributes AUDIO_ATTRIBUTES = new AudioAttributes.Builder()
-            .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
-            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build();
-
     private final Context context;
+    private final AudioAttributes audioAttributes;
     private final AudioManager audioManager;
     private final AccessibilityManager accessibilityManager;
     // The language of the speech, which the screen reader is told too.
@@ -132,6 +127,7 @@ public class Speech {
      */
     public Speech(Context context, final OnReadyListener listener) {
         this.context = context.getApplicationContext();
+        audioAttributes = createAudioAttributes(context);
         audioManager = (AudioManager) context
                 .getSystemService(Context.AUDIO_SERVICE);
         accessibilityManager = (AccessibilityManager) context
@@ -156,12 +152,26 @@ public class Speech {
             public void onInit(int status) {
                 if (status == TextToSpeech.SUCCESS && tts != null) {
                     canSpeak = true;
-                    tts.setAudioAttributes(AUDIO_ATTRIBUTES);
+                    tts.setAudioAttributes(audioAttributes);
                     setProgressListener();
                     listener.ttsReady();
                 }
             }
         }, engine);
+    }
+
+    // Speak on the accessibility stream so the keyboard follows the
+    // accessibility volume like TalkBack does, unless the user prefers the
+    // media volume.
+    private static AudioAttributes createAudioAttributes(Context context) {
+        boolean media = Options.getBooleanPreference(context,
+                R.string.pref_speech_media_volume_key,
+                Boolean.parseBoolean(context.getString(
+                        R.string.pref_speech_media_volume_default)));
+        return new AudioAttributes.Builder()
+                .setUsage(media ? AudioAttributes.USAGE_MEDIA
+                        : AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build();
     }
 
     @SuppressLint("NewApi")
@@ -485,7 +495,7 @@ public class Speech {
             if (audioFocusRequest == null) {
                 audioFocusRequest = new AudioFocusRequest.Builder(
                         AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
-                        .setAudioAttributes(AUDIO_ATTRIBUTES)
+                        .setAudioAttributes(audioAttributes)
                         .setOnAudioFocusChangeListener(audioFocusChangeListener)
                         .build();
             }

@@ -187,6 +187,11 @@
              android:entries="@array/speech_volume_entries"
              android:entryValues="@array/speech_volume_values"
              android:defaultValue="100" />
+         <CheckBoxPreference
+             android:key="@string/pref_speech_media_volume_key"
+             android:title="@string/pref_speech_media_volume_title"
+             android:summary="@string/pref_speech_media_volume_summary"
+             android:defaultValue="@string/pref_speech_media_volume_default" />
          <Preference
              android:key="@string/pref_speech_test_key"
              android:title="@string/pref_speech_test_title"
