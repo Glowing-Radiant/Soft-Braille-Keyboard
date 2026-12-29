@@ -24,7 +24,9 @@ import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Pattern;
 
+import android.content.Context;
 import android.content.res.AssetManager;
 
 /**
@@ -45,6 +47,10 @@ public final class EmojiSearch {
     private static final String FALLBACK = "en";
     // The number of ranks Emoji.rank() gives.
     private static final int RANKS = 5;
+    // Compiled once, as they are used for each of thousands of keywords.
+    private static final Pattern WORD_SEPARATOR = Pattern
+            .compile("[^\\p{L}\\p{N}]+");
+    private static final Pattern ACCENTS = Pattern.compile("\\p{Mn}+");
 
     /** The names of the groups, in the Unicode emoji order. */
     public static final int[] GROUP_NAMES = { R.string.emoji_group_smileys,
@@ -84,7 +90,7 @@ public final class EmojiSearch {
         }
 
         private static void addWords(List<String> words, String text) {
-            for (String word : text.split("[^\\p{L}\\p{N}]+")) {
+            for (String word : WORD_SEPARATOR.split(text)) {
                 if (word.length() > 0) {
                     words.add(word);
                 }
@@ -132,11 +138,24 @@ public final class EmojiSearch {
         InputStream open(String path) throws IOException;
     }
 
+    // Kept while the keyboard's process runs, as reading the emoji names is
+    // too slow to do again for each text field.
+    private static EmojiSearch instance;
+
     private final Source source;
     private String language;
     private List<Emoji> emoji = new ArrayList<Emoji>();
 
-    public EmojiSearch(final AssetManager assets) {
+    /** The shared instance, which keeps the emoji names it has read. */
+    public static EmojiSearch get(Context context) {
+        if (instance == null) {
+            instance = new EmojiSearch(context.getApplicationContext()
+                    .getAssets());
+        }
+        return instance;
+    }
+
+    private EmojiSearch(final AssetManager assets) {
         this(new Source() {
             @Override
             public InputStream open(String path) throws IOException {
@@ -279,8 +298,20 @@ public final class EmojiSearch {
 
     // Lower case without accents, so "cafe" finds "café".
     private static String normalise(String text) {
-        String decomposed = Normalizer.normalize(text.toLowerCase(Locale.ROOT),
-                Normalizer.Form.NFD);
-        return decomposed.replaceAll("\\p{Mn}+", "");
+        String lower = text.toLowerCase(Locale.ROOT);
+        if (isAscii(lower)) {
+            return lower;
+        }
+        return ACCENTS.matcher(Normalizer.normalize(lower,
+                Normalizer.Form.NFD)).replaceAll("");
+    }
+
+    private static boolean isAscii(String text) {
+        for (int i = 0; i < text.length(); i++) {
+            if (text.charAt(i) > 0x7F) {
+                return false;
+            }
+        }
+        return true;
     }
 }

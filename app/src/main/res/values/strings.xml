@@ -98,6 +98,8 @@
     <string name="keyboard_feedback_vibrate">Vibrate only</string>
     <string name="keyboard_full_screen">Keyboard expanded</string>
     <string name="keyboard_horizontal">Horizontal</string>
+    <!-- Spoken when three fingers have been held on the screen long enough to calibrate the keyboard. -->
+    <string name="keyboard_lift_fingers">Lift your fingers</string>
     <string name="keyboard_next_three">Please hold your other three fingers on the screen now.</string>
     <string name="keyboard_not_set">Please place all 6 fingers on the screen to set the Braille keyboard</string>
     <string name="keyboard_shrink">Keyboard hidden</string>

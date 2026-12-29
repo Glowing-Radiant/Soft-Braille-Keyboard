@@ -75,8 +75,8 @@ public class BrailleView extends View {
     private static final long LONG_VIBRATION = 300;
     private static final long MEDIUM_VIBRATION = 125;
     private static final byte NO_DOTS = 0;
-    // Dots 1 and 4, held to open emoji.
-    private static final byte DOTS_1_4 = 0x09;
+    // The fingers of one hand, held to calibrate the keyboard.
+    private static final int CALIBRATION_DOTS = 3;
     private static final long LONG_HOLD_DELAY = 1200;
     private static final long QUICK_VIBRATION = 25;
     // Phones' multi-finger system gestures, like screenshots, use three or
@@ -173,6 +173,17 @@ public class BrailleView extends View {
     private boolean dot8;
     private Coords[] dotsDown = new Coords[8];
     private boolean handledSwipe = false;
+    // Whether holding the fingers still already did something, so the rest
+    // of the touch does nothing.
+    private boolean handledHold = false;
+    // Runs when the fingers have been held long enough, while they are still
+    // down, so the user needn't guess when to lift them.
+    private final Runnable holdCheck = new Runnable() {
+        @Override
+        public void run() {
+            handleHold();
+        }
+    };
     private KeyboardListener listener;
     private Pad pad;
     private long requiredTouchTime = 0;
@@ -241,6 +252,7 @@ public class BrailleView extends View {
      * Release resources and vibrate the device to tell the user we are closing.
      */
     public void close() {
+        removeCallbacks(holdCheck);
         dismissMenu();
         if (Options.getBooleanPreference(
                 getContext(),
@@ -457,7 +469,7 @@ public class BrailleView extends View {
         case MotionEvent.ACTION_POINTER_DOWN:
             if (shrinkKeyboard) {
                 expandKeyboard();
-            } else {
+            } else if (!handledHold) {
                 // store the time at which the user must hold their fingers down
                 // for if they want to calibrate.
                 // Only record the time for the first touch.
@@ -471,11 +483,15 @@ public class BrailleView extends View {
                     // pushed.
                     dotsDown[id] = new Coords(id, x, y);
                 }
+                // Count from the last finger, as a dot may be held for a
+                // while before another finger swipes.
+                removeCallbacks(holdCheck);
+                postDelayed(holdCheck, LONG_HOLD_DELAY);
             }
             break;
         case MotionEvent.ACTION_HOVER_EXIT:
         case MotionEvent.ACTION_UP:
-            if (!handleVoiceInput() && !handleEmojiShortcut()) {
+            if (!handledHold && !handleVoiceInput()) {
                 GestureStyle style = getGestureStyle();
                 if (pad != null && pressedDotString() != NO_DOTS
                         && style == GestureStyle.TALKBACK) {
@@ -552,6 +568,10 @@ public class BrailleView extends View {
             }
             break;
         case MotionEvent.ACTION_POINTER_UP:
+            removeCallbacks(holdCheck);
+            if (handledHold) {
+                break;
+            }
             if (getGestureStyle() == GestureStyle.TALKBACK) {
                 // TalkBack gestures are recognised once all fingers lift, so
                 // just remember where this finger left the screen.
@@ -853,6 +873,8 @@ public class BrailleView extends View {
             dotsDown[i] = null;
         }
         handledSwipe = false;
+        handledHold = false;
+        removeCallbacks(holdCheck);
     }
 
     private void setDotsSevenEight(boolean dot7, boolean dot8) {
@@ -896,22 +918,23 @@ public class BrailleView extends View {
     }
 
     private void sendNotification(boolean vibrate, Earcons.Sound sound) {
-        if (vibrate
-                && (KeyboardFeedback.VIBRATE.value & Integer.parseInt(Options
-                        .getStringPreference(getContext(),
-                                R.string.pref_keyboard_feedback_key,
-                                KeyboardFeedback.ALL.getValue()))) != 0) {
-            vibrator.vibrate(QUICK_VIBRATION);
+        if (vibrate && isFeedbackOn(KeyboardFeedback.VIBRATE)) {
+            // Longer for a hold, to be felt by fingers that are pressing the
+            // screen.
+            vibrator.vibrate(handledHold ? MEDIUM_VIBRATION : QUICK_VIBRATION);
         }
-        if (sound != null
-                && (KeyboardFeedback.SOUND.value & Integer.parseInt(Options
-                        .getStringPreference(getContext(),
-                                R.string.pref_keyboard_feedback_key,
-                                KeyboardFeedback.ALL.getValue()))) != 0) {
+        if (sound != null && isFeedbackOn(KeyboardFeedback.SOUND)) {
             if (!sounds.play(sound)) {
                 playSoundEffect(SoundEffectConstants.CLICK);
             }
         }
+    }
+
+    // Whether the user chose this kind of keyboard feedback, or both kinds.
+    private boolean isFeedbackOn(KeyboardFeedback feedback) {
+        return (feedback.value & Integer.parseInt(Options.getStringPreference(
+                getContext(), R.string.pref_keyboard_feedback_key,
+                KeyboardFeedback.ALL.getValue()))) != 0;
     }
 
     private void expandKeyboard() {
@@ -1112,17 +1135,32 @@ public class BrailleView extends View {
         return false;
     }
 
+    // The fingers down have been held for LONG_HOLD_DELAY.
+    private void handleHold() {
+        if (countDotsDown(dotsDown) == CALIBRATION_DOTS) {
+            // Lifting them now calibrates the keyboard, see setPad.
+            sendNotification(false, Earcons.Sound.TOGGLE);
+            vibrator.vibrate(MEDIUM_VIBRATION);
+            speech.speak(getContext(),
+                    getContext().getString(R.string.keyboard_lift_fingers),
+                    Speech.QUEUE_FLUSH);
+        } else {
+            handledHold = true; // For the feedback, see sendNotification.
+            handledHold = handleEmojiShortcut();
+        }
+    }
+
     // Holding dots 1 and 4 still opens or closes emoji, in every gesture
-    // style. Returns true if the touch was that.
+    // style. Returns true if those dots are held.
     private boolean handleEmojiShortcut() {
-        if (pad == null || requiredTouchTime == 0
-                || System.currentTimeMillis() <= requiredTouchTime
-                || countDotsDown(dotsDown) != 2) {
+        if (pad == null || dot7 || dot8 || countDotsDown(dotsDown) != 2) {
             return false;
         }
-        setDots();
-        if (pressedDotString() != DOTS_1_4 || TalkBackGesture
-                .countSwipingFingers(getDotDirections()) != 0) {
+        // The touch goes on, so leave dotsDown in the order of the fingers.
+        Coords[] held = pad.getBrailleDots(dotsDown, listener.getDots());
+        if (held[0] == null || held[3] == null || TalkBackGesture
+                .countSwipingFingers(pad.getDotDirections(held,
+                        isPortraitLayout())) != 0) {
             return false;
         }
         return actionHandler.handleEmojiShortcut(getContext());

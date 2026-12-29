@@ -338,7 +338,7 @@ public class ActionHandler {
                 .getSystemService(Context.CLIPBOARD_SERVICE);
         spellChecker = new SpellChecker(context);
         autoCorrect = new AutoCorrect(context);
-        emojiSearch = new EmojiSearch(context.getAssets());
+        emojiSearch = EmojiSearch.get(context);
         clipboardHistory = ClipboardHistory.get(context);
     }
 
@@ -1129,8 +1129,9 @@ public class ActionHandler {
         // A contracted word still being typed goes to the text first.
         listener.finishComposingText();
         emojiOpen = true;
-        showEmojiGroup();
+        // First, as reading the emoji names can take a moment.
         callback.onNotify(true, Earcons.Sound.MENU_OPEN);
+        showEmojiGroup();
         speak(String.format(context.getString(R.string.emoji_opened),
                 describeEmojiGroup(context)));
     }
