@@ -37,15 +37,39 @@ import android.widget.EditText;
  * This activity is shown when the user opens the app from the app screen. Most
  * of the app's logic is handled as part of the IME, but this activity provides
  * the UI for the user to enable this keyboard, practice in a text field,
- * navigate to the Settings screen and to navigate to the user manual.
+ * navigate to the Settings screen, to navigate to the user manual and to update
+ * the app.
  */
-public class MainActivity extends Activity {
+public class MainActivity extends Activity implements Updater.Listener {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
         updateUIStates();
+        Updater.get(this).checkOnOpen();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        Updater.get(this).addListener(this);
+        onUpdaterChanged();
+    }
+
+    @Override
+    protected void onPause() {
+        Updater.get(this).removeListener(this);
+        super.onPause();
+    }
+
+    @Override
+    public void onUpdaterChanged() {
+        String version = Updater.get(this).getVersion();
+        Button btnUpdate = (Button) findViewById(R.id.btn_update);
+        btnUpdate.setText(getString(R.string.button_update, version));
+        btnUpdate.setVisibility(version != null ? View.VISIBLE : View.GONE);
+        UpdateActivity.openOnce(this);
     }
 
     // Called when we gain or lose focus.
@@ -63,6 +87,11 @@ public class MainActivity extends Activity {
     public void onKeyboardSettings(View view) {
         startActivityForResult(new Intent(
                 android.provider.Settings.ACTION_INPUT_METHOD_SETTINGS), 0);
+    }
+
+    // Triggered when the user clicks the button to update the app.
+    public void onUpdate(View view) {
+        startActivity(new Intent(this, UpdateActivity.class));
     }
 
     // Triggered when the user clicks the enable touch pass-through button.

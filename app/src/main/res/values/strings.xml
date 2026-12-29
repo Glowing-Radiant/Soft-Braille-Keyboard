@@ -442,6 +442,35 @@
     <string name="switch_keyboard_keep">Keep braille keyboard</string>
     <string name="switch_keyboard_never">Don\'t ask again</string>
 
+    <!-- Updating the app. [CHAR LIMIT="NONE"] -->
+    <string name="pref_check_updates_key" translatable="false">CHECK_UPDATES</string>
+    <string name="pref_check_updates_default" translatable="false">true</string>
+    <string name="pref_check_updates_title">Check for updates automatically</string>
+    <string name="pref_check_updates_summary">When you open the app or these settings, ask GitHub whether there is a newer version. The keyboard itself never goes online.</string>
+    <string name="pref_update_key" translatable="false">UPDATE</string>
+    <string name="pref_update_title">Check for updates</string>
+    <!-- The version the user was last told about. -->
+    <string name="pref_update_shown_key" translatable="false">UPDATE_SHOWN</string>
+    <string name="button_update">Update to version %s</string>
+    <string name="update_title">App update</string>
+    <string name="update_checking">Checking for updates…</string>
+    <string name="update_up_to_date">You have the latest version, %s.</string>
+    <string name="update_available">Version %1$s is available. You have version %2$s.</string>
+    <string name="update_downloading">Downloading the update, %d percent</string>
+    <string name="update_installing">Confirm the update on the screen Android opens. The app closes when the update is installed.</string>
+    <string name="update_install">Update now</string>
+    <string name="update_later">Later</string>
+    <string name="update_try_again">Try again</string>
+    <string name="update_continue">Continue installing</string>
+    <string name="update_whats_new">What\'s new in version %s</string>
+    <string name="update_check_failed">Couldn\'t check for updates. Check your internet connection.</string>
+    <string name="update_download_failed">The update couldn\'t be downloaded. Check your internet connection.</string>
+    <string name="update_install_failed">The update couldn\'t be installed.</string>
+    <string name="update_no_storage">There isn\'t enough storage to install the update.</string>
+    <string name="update_signed_differently">This update can\'t replace the installed app, as it is signed with another key.</string>
+    <string name="update_cancelled">The update was cancelled.</string>
+    <string name="update_development_build">This is a development version, which can\'t be updated from here.</string>
+
     <!-- A new line can't be added to a single line field. -->
     <string name="single_line_field">Single line field, no new line added</string>
 

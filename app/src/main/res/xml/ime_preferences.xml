@@ -261,7 +261,19 @@
          android:key="@string/pref_vibrate_on_exit_key"
          android:title="@string/pref_vibrate_on_exit_title"
          android:defaultValue="@string/pref_vibrate_on_exit_default" />
+         <CheckBoxPreference
+         android:key="@string/pref_check_updates_key"
+         android:title="@string/pref_check_updates_title"
+         android:summary="@string/pref_check_updates_summary"
+         android:defaultValue="@string/pref_check_updates_default" />
          </PreferenceScreen>
+         <Preference
+         android:key="@string/pref_update_key"
+         android:title="@string/pref_update_title" >
+             <intent
+             android:targetPackage="@string/application_id"
+             android:targetClass="com.dalton.braillekeyboard.UpdateActivity" />
+         </Preference>
          <Preference
          android:key="@string/pref_app_version_key" />
 </PreferenceScreen>

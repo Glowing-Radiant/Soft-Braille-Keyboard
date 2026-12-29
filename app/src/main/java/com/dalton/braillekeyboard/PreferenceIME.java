@@ -54,7 +54,8 @@ import com.dalton.braillekeyboard.Options.OptionList;
 import com.googlecode.eyesfree.braille.translate.TableInfo;
 
 // TODO fix the keyboard echo / feedback prefs
-public class PreferenceIME extends PreferenceActivity {
+public class PreferenceIME extends PreferenceActivity implements
+        Updater.Listener {
     @Override
     protected boolean isValidFragment(String fragmentName) {
         return true;
@@ -72,6 +73,25 @@ public class PreferenceIME extends PreferenceActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setTitle(R.string.settings_name);
+        Updater.get(this).checkOnOpen();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        Updater.get(this).addListener(this);
+        onUpdaterChanged();
+    }
+
+    @Override
+    protected void onPause() {
+        Updater.get(this).removeListener(this);
+        super.onPause();
+    }
+
+    @Override
+    public void onUpdaterChanged() {
+        UpdateActivity.openOnce(this);
     }
 
     public static class Settings extends PreferenceFragment {

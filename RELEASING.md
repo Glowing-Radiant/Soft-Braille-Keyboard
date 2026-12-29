@@ -62,6 +62,20 @@ a suffix such as `3.2.0-beta1` are published as pre-releases. The version code
 is `1000 + the workflow run number`, so it always increases and phones accept
 the update.
 
+## Updates from within the app
+
+The app finds updates in the published releases (`Releases.java`), so
+installed versions depend on these staying the same:
+
+- the repository's name, and tags named `v` and the version
+- the files `SoftBrailleKeyboard-VERSION.apk` and
+  `SoftBrailleKeyboard-VERSION.apk.sha256` of each release
+- the text of each release, which the app shows as headings, list items and
+  paragraphs without other formatting
+
+Pre-releases are not offered. Debug builds can't update themselves, as they
+are signed with another key.
+
 ## Notes
 
 - APKs from the regular **Build Android APK** workflow and local builds are

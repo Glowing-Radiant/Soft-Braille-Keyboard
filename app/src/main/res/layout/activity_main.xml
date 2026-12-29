@@ -6,6 +6,12 @@
     android:paddingRight="0dp"
     android:orientation="vertical" >
     <Button style="@android:style/TextAppearance.Large"
+        android:id="@+id/btn_update"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:onClick="onUpdate"
+        android:visibility="gone" />
+    <Button style="@android:style/TextAppearance.Large"
         android:id="@+id/btn_enable"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

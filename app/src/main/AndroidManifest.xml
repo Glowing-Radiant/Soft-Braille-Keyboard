@@ -3,6 +3,9 @@
 
     <uses-permission android:name="android.permission.VIBRATE"/>
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- Only for updating the app, see Updater. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
 
     <!-- Android 11+ hides other apps unless declared. Without this only the
          system default text-to-speech engine can be listed and used. -->
@@ -36,6 +39,14 @@
         <activity
             android:name=".ManualActivity"
             android:label="@string/manual_title"
+            android:exported="false" />
+        <activity
+            android:name=".UpdateActivity"
+            android:label="@string/update_title"
+            android:launchMode="singleTop"
+            android:exported="false" />
+        <receiver
+            android:name=".UpdateReceiver"
             android:exported="false" />
         <activity android:name=".IntentActivity" android:label="" android:exported="true">
             <intent-filter>
