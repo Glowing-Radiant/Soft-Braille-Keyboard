@@ -1,0 +1,17 @@
+<resources>
+
+    <!--
+        Base application theme for API 35+. This theme completely replaces
+        AppBaseTheme from res/values-v14/styles.xml on API 35+ devices.
+    -->
+    <style name="AppBaseTheme" parent="android:Theme.Holo.Light.DarkActionBar">
+        <!--
+            Android 15+ draws apps behind the system bars, which hides the
+            top of each screen under the action bar. This keeps the screens
+            between the bars. It is ignored once the app targets API 36, so
+            the screens must handle window insets before then.
+        -->
+        <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
+    </style>
+
+</resources>
