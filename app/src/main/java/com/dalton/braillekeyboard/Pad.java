@@ -43,6 +43,11 @@ public abstract class Pad {
     private static final int DOT_SEVEN = 6;
     private static final int MAX_DOTS = 8;
 
+    // What the settings store for medium sensitivity, which once was also how
+    // far to swipe in dp. That is 8 mm, more than a quick flick covers.
+    private static final int MEDIUM_SENSITIVITY = 50;
+    private static final int MEDIUM_SWIPE_MARGINE = 32; // 5 mm
+
     private final int SWIPE_MARGINE;
 
     public final int padString;
@@ -276,9 +281,11 @@ public abstract class Pad {
 
     public Pad(Context context, Coords[] coords, int width, int height,
             int padString, boolean invert) {
-        SWIPE_MARGINE = Integer.parseInt(Options.getStringPreference(context,
+        int sensitivity = Integer.parseInt(Options.getStringPreference(context,
                 R.string.pref_swipe_sensitivity_key,
                 context.getString(R.string.default_swipe_sensitivity)));
+        SWIPE_MARGINE = sensitivity == MEDIUM_SENSITIVITY
+                ? MEDIUM_SWIPE_MARGINE : sensitivity;
         this.invert = invert;
         this.padString = padString;
         viewHeight = height;
@@ -425,6 +432,11 @@ public abstract class Pad {
             }
         }
         return Swipe.NONE;
+    }
+
+    /** How far a finger has to move for a swipe, in pixels. */
+    public int getSwipeThreshold() {
+        return swipeThreshold;
     }
 
     abstract Swipe getSwipe(Coords[] coords, boolean swap);
@@ -640,6 +652,11 @@ public abstract class Pad {
                 }
             }
             return DOT_NONE;
+        }
+
+        /** Whether the finger moved far enough for a swipe. */
+        public boolean isSwipe(int threshold) {
+            return swipeDirection(threshold, threshold, false) != DOT_NONE;
         }
 
         public XY getUpdate(int x, int y) {

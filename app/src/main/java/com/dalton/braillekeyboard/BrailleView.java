@@ -173,6 +173,7 @@ public class BrailleView extends View {
     private boolean dot8;
     private Coords[] dotsDown = new Coords[8];
     private boolean handledSwipe = false;
+    private final OverlappedSwipe overlappedSwipe = new OverlappedSwipe();
     // Whether holding the fingers still already did something, so the rest
     // of the touch does nothing.
     private boolean handledHold = false;
@@ -477,6 +478,10 @@ public class BrailleView extends View {
                         .currentTimeMillis() + LONG_HOLD_DELAY
                         : requiredTouchTime;
 
+                if (pad != null) {
+                    overlappedSwipe.onFingerDown(dotsDown,
+                            pad.getSwipeThreshold());
+                }
                 if (!updatePointer(dotsDown, id, x, y, true)
                         && id < dotsDown.length) {
                     // add a new unique dot to the list of dots that were
@@ -491,36 +496,12 @@ public class BrailleView extends View {
             break;
         case MotionEvent.ACTION_HOVER_EXIT:
         case MotionEvent.ACTION_UP:
-            if (!handledHold && !handleVoiceInput()) {
-                GestureStyle style = getGestureStyle();
-                if (pad != null && pressedDotString() != NO_DOTS
-                        && style == GestureStyle.TALKBACK) {
-                    setDots();
-                    handleTalkBackGesture();
-                    lastDotList.clear();
-                } else if (pad != null && pressedDotString() != NO_DOTS
-                        && style == GestureStyle.MIXED) {
-                    setDots();
-                    if (!handledSwipe) {
-                        handleMixedGesture();
-                    }
-                    lastDotList.clear();
-                } else if (pad != null && pressedDotString() != NO_DOTS) {
-                    setDots();
-                    if (!handledSwipe && actionHandler.isMenuOpen()) {
-                        // The spoken menu is navigated with TalkBack gestures.
-                        handleTalkBackGesture();
-                    } else if (!handledSwipe && !handleClassicMenuGesture()) {
-                        // single finger flicks
-                        if ((swipe = handledSwipeAction(dotsDown,
-                                isPortraitLayout())) != Swipe.NONE) {
-                            actionHandler.handleSwipe(getContext(), swipe);
-                        } else { // all swipe attempts failed so resort to
-                            // entering character
-                            handleTypedCharacter();
-                        }
-                    }
-                    lastDotList.clear();
+            // A quick swipe may have moved since the last move event.
+            updatePointer(dotsDown, id, x, y, false);
+            if (!handledHold) {
+                finishOverlappedSwipe();
+                if (!handleVoiceInput()) {
+                    finishGesture();
                 }
             }
             resetDots();
@@ -572,14 +553,18 @@ public class BrailleView extends View {
             if (handledHold) {
                 break;
             }
+            updatePointer(dotsDown, id, x, y, false);
+            Coords finished = finishOverlappedSwipe();
+            if (finished != null && finished.id == id) {
+                // The fingers still down may yet be held, see holdCheck.
+                postDelayed(holdCheck, LONG_HOLD_DELAY);
+                break;
+            }
             if (getGestureStyle() == GestureStyle.TALKBACK) {
                 // TalkBack gestures are recognised once all fingers lift, so
-                // just remember where this finger left the screen.
-                if (!setPad(id, width, height)) {
-                    updatePointer(dotsDown, id, x, y, false);
-                }
+                // where this finger left the screen is all that is needed.
+                setPad(id, width, height);
             } else if (!setPad(id, width, height)) {
-                updatePointer(dotsDown, id, x, y, false);
                 setDots();
                 if (getGestureStyle() == GestureStyle.CLASSIC
                         && actionHandler.isMenuOpen()) {
@@ -874,6 +859,7 @@ public class BrailleView extends View {
         }
         handledSwipe = false;
         handledHold = false;
+        overlappedSwipe.reset();
         removeCallbacks(holdCheck);
     }
 
@@ -972,6 +958,64 @@ public class BrailleView extends View {
             }
         }
         return false;
+    }
+
+    // Types the dots in dotsDown or performs their gesture, once all of their
+    // fingers have lifted.
+    private void finishGesture() {
+        if (pad == null || pressedDotString() == NO_DOTS) {
+            return;
+        }
+        setDots();
+        GestureStyle style = getGestureStyle();
+        if (style == GestureStyle.TALKBACK) {
+            handleTalkBackGesture();
+        } else if (handledSwipe) {
+            // Done when an earlier finger lifted.
+        } else if (style == GestureStyle.MIXED) {
+            handleMixedGesture();
+        } else if (actionHandler.isMenuOpen()) {
+            // The spoken menu is navigated with TalkBack gestures.
+            handleTalkBackGesture();
+        } else if (!handleClassicMenuGesture()) {
+            // single finger flicks
+            Swipe swipe = handledSwipeAction(dotsDown, isPortraitLayout());
+            if (swipe != Swipe.NONE) {
+                actionHandler.handleSwipe(getContext(), swipe);
+            } else { // all swipe attempts failed so resort to
+                // entering character
+                handleTypedCharacter();
+            }
+        }
+        lastDotList.clear();
+    }
+
+    // When a finger lifts, performs a swipe that was still going on when the
+    // next letter or gesture began, and leaves the fingers of that in dotsDown.
+    // Returns the finger that swiped or null if there is no such swipe.
+    private Coords finishOverlappedSwipe() {
+        if (pad == null) {
+            return null;
+        }
+        Coords finger = overlappedSwipe.onFingerUp(dotsDown,
+                pad.getSwipeThreshold());
+        if (finger == null) {
+            return null;
+        }
+        Coords[] next = dotsDown;
+        for (int i = 0; i < next.length; i++) {
+            if (next[i] == finger) {
+                next[i] = null;
+            }
+        }
+        dotsDown = new Coords[next.length];
+        dotsDown[0] = finger;
+        finishGesture();
+        pad.updateKeys(isPortraitLayout());
+        dotsDown = next;
+        // The next letter or gesture began after the swipe.
+        requiredTouchTime = System.currentTimeMillis() + LONG_HOLD_DELAY;
+        return finger;
     }
 
     private Swipe handledSwipeAction(Coords[] coords, boolean swap) {
