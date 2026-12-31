@@ -35,7 +35,7 @@ public class Earcons {
     /** The sounds, one for each kind of action. */
     public enum Sound {
         TYPE, SPACE, DELETE, NEWLINE, SUBMIT, MOVE, SELECT, TOGGLE,
-        MENU_OPEN, MENU_CLOSE, ERROR
+        MENU_OPEN, MENU_CLOSE, ERROR, MISSPELLED
     }
 
     private static final int SAMPLE_RATE = 22050;
@@ -119,6 +119,8 @@ public class Earcons {
             return tone(0.3, new double[] { 784, 659, 523 }, 0.05, 0.01);
         case ERROR:
             return tone(0.4, new double[] { 196, 185 }, 0.07, 0.0);
+        case MISSPELLED:
+            return tone(0.35, new double[] { 698, 494 }, 0.08, 0.02);
         default:
             return new short[1];
         }

@@ -79,7 +79,6 @@
     <string name="pref_double_space_period_title">Espaço duplo</string>    
     <string name="pref_echo_feedback_summary">Configurar eco do teclado.</string>
     <string name="pref_echo_feedback_title">Eco do teclado</string>
-    <string name="pref_echo_misspellings_summary">Quando ativado, os erros ortográficos serão anunciados ao digitar espaço</string>
     <string name="pref_echo_misspellings_title">Anunciar erros ortográficos ao escrever</string>
     <string name="pref_echo_passwords_summary">Quando ativado, os caracteres serão anunciados ao digitar senhas</string>
     <string name="pref_keyboard_feedback_summary">Personalize o som e a vibração para o teclado.</string>

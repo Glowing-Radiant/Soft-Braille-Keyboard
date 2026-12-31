@@ -79,7 +79,6 @@
     <string name="pref_double_space_period_title">Ponto quando escrever dois espaços</string>    
     <string name="pref_echo_feedback_summary">Escolha o eco do teclado.</string>
     <string name="pref_echo_feedback_title">Eco do teclado</string>
-    <string name="pref_echo_misspellings_summary">Se estiver activado, os erros ortográficos serão anunciados quando for introduzido um espaço</string>
     <string name="pref_echo_misspellings_title">Informar erros ortográficos enquanto escreve</string>
     <string name="pref_echo_passwords_summary">Quando estiver activado, os caracteres serão anunciados ao introduzir passwords</string>
     <string name="pref_keyboard_feedback_summary">Escolha o feedback de som e vibração do teclado.</string>

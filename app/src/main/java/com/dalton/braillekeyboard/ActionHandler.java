@@ -36,6 +36,7 @@ import com.dalton.braillekeyboard.EditingUtilities.Word;
 import com.dalton.braillekeyboard.Options.GestureStyle;
 import com.dalton.braillekeyboard.Options.KeyboardEcho;
 import com.dalton.braillekeyboard.Options.KeyboardFeedback;
+import com.dalton.braillekeyboard.Options.MisspellingFeedback;
 import com.dalton.braillekeyboard.Pad.Swipe;
 import com.dalton.braillekeyboard.SpellChecker.SpellingSuggestionsReadyListener;
 import com.dalton.braillekeyboard.SpellChecker.Suggestion;
@@ -99,6 +100,17 @@ public class ActionHandler {
          *            The sound for the action, or null for no sound.
          */
         void onNotify(boolean vibrate, Earcons.Sound sound);
+
+        /**
+         * Called when the user should be alerted to something that isn't the
+         * result of a key press, whatever keyboard feedback they chose.
+         * 
+         * @param vibrate
+         *            true if the device should be vibrated for this alert.
+         * @param sound
+         *            The sound for the alert, or null for no sound.
+         */
+        void onAlert(boolean vibrate, Earcons.Sound sound);
 
         /**
          * Called when dots 7 and 8 should be set in the View.
@@ -2095,10 +2107,7 @@ public class ActionHandler {
     }
 
     private void echoMisspelling(Context context) {
-        if (Options.getBooleanPreference(context,
-                R.string.pref_echo_misspellings_key,
-                Boolean.parseBoolean(context
-                        .getString(R.string.pref_echo_misspellings_default)))
+        if (MisspellingFeedback.get(context) != MisspellingFeedback.NONE
                 && spellChecker.isSpellCheckAvailable()) {
             doSpellCheck(context, SpellChecker.Direction.UNDER_CURSOR, 0,
                     listener.getCursor() - 2);
@@ -2155,10 +2164,11 @@ public class ActionHandler {
     }
 
     private void announceMisspelled(Context context) {
-        if (Options.getBooleanPreference(context,
-                R.string.pref_echo_misspellings_key,
-                Boolean.parseBoolean(context
-                        .getString(R.string.pref_echo_misspellings_default)))) {
+        MisspellingFeedback feedback = MisspellingFeedback.get(context);
+        callback.onAlert(feedback.includes(MisspellingFeedback.VIBRATE),
+                feedback.includes(MisspellingFeedback.SOUND)
+                        ? Earcons.Sound.MISSPELLED : null);
+        if (feedback.includes(MisspellingFeedback.SPEECH)) {
             callback.onText("%s", context.getString(R.string.word_misspelled),
                     false, Speech.QUEUE_ADD);
         }
@@ -2383,7 +2393,7 @@ public class ActionHandler {
             } else if (directionThroughSuggestionList < 0) {
                 previousSpellCheckSuggestion(context);
             } else {
-                message = context.getString(R.string.word_misspelled);
+                announceMisspelled(context);
             }
         } else if (spellingSuggestion != null) {
             password = true;

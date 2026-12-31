@@ -79,7 +79,6 @@
     <string name="pref_double_space_period_title">Doppio spazio punto</string>    
     <string name="pref_echo_feedback_summary">Scegli Eco Tastiera.</string>
     <string name="pref_echo_feedback_title">Eco Tastiera</string>
-    <string name="pref_echo_misspellings_summary">Se attivato gli errori di ortografia vengono notificati dopo l\'inserimento di uno spazio</string>
     <string name="pref_echo_misspellings_title">Eco errori di ortografia durante la scrittura</string>
     <string name="pref_echo_passwords_summary">Se abilitato la tastiera pronuncerà le password durante la digitazione.</string>
     <string name="pref_keyboard_feedback_summary">Scegli feedback vibrazione e suono.</string>

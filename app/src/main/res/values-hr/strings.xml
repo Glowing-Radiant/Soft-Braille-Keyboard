@@ -79,7 +79,6 @@
     <string name="pref_double_space_period_title">Dvostruki razmak točka</string>    
     <string name="pref_echo_feedback_summary">Odaberite vrstu odjeka tipkovnice.</string>
     <string name="pref_echo_feedback_title">Odjek tipkovnice</string>
-    <string name="pref_echo_misspellings_summary">Kada je uključeno, najavit će se pravopisne pogreške kada utipkate razmak.</string>
     <string name="pref_echo_misspellings_title">Odjek pravopisnih grešaka za vrijeme tipkanja</string>
     <string name="pref_echo_passwords_summary">Kada je uključeno, tipkovnica će govoriti za vrijeme unošenja lozinki.</string>
     <string name="pref_keyboard_feedback_summary">Odaberite vrstu odziva tipkovnice kao što je vibracija i zvuk.</string>

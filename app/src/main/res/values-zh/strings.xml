@@ -79,7 +79,6 @@
     <string name="pref_double_space_period_title">雙滑空白句號</string>    
     <string name="pref_echo_feedback_summary">選擇鍵盤回應方式.</string>
     <string name="pref_echo_feedback_title">鍵盤回應</string>
-    <string name="pref_echo_misspellings_summary">啟用後輸入空格會讀出拼錯字</string>
     <string name="pref_echo_misspellings_title">讀出您打入的拼錯字</string>
     <string name="pref_echo_passwords_summary">啟用此鍵盤會說出輸入的密碼.</string>
     <string name="pref_keyboard_feedback_summary">選擇鍵盤回饋的觸感與聲音.</string>

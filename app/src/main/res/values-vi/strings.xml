@@ -13,7 +13,6 @@
     <string name="auto_caps_disabled">No auto-capitalisation</string>
     <string name="auto_caps_enabled">Auto-capitalisation</string>
     <string name="no_more_misspellings">No more misspelings</string>
-    <string name="pref_echo_misspellings_summary">When enabled misspellings are announced when a space is typed</string>
     <string name="pref_echo_misspellings_title">Echo misspellings as you type</string>
     <string name="pref_keyboard_style_title">Keyboard style</string>
     <string name="pref_keyboard_style_summary">Configure the layout of the dots on the keyboard.</string>

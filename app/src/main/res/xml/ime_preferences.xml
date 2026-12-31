@@ -148,11 +148,11 @@
          android:title="@string/speak_passwords"
          android:summary="@string/pref_echo_passwords_summary"
          android:defaultValue="@string/pref_echo_passwords_default" />
-         <CheckBoxPreference
-         android:key="@string/pref_echo_misspellings_key"
-         android:title="@string/pref_echo_misspellings_title"
-         android:summary="@string/pref_echo_misspellings_summary"
-         android:defaultValue="@string/pref_echo_misspellings_default" />
+         <ListPreference
+             android:key="@string/pref_misspelling_feedback_key"
+             android:title="@string/pref_echo_misspellings_title"
+             android:summary="@string/pref_misspelling_feedback_summary"
+             android:defaultValue="1" />
          </PreferenceScreen>
          <PreferenceScreen
              android:title="@string/pref_text_to_speech_title" >

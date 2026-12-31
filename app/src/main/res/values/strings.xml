@@ -26,7 +26,6 @@
     <string name="pref_double_space_period_default">true</string>
     <string name="pref_double_space_period_key">DOUBLE_SPACE_PERIOD</string>
     <string name="pref_echo_feedback_key">KEYBOARD_ECHO</string>
-    <string name="pref_echo_misspellings_default">true</string>
     <string name="pref_echo_misspellings_key">ECHO_MISSPELLING</string>
     <string name="pref_echo_passwords_default">false</string>
     <string name="pref_echo_passwords_key">PASSWORD_ECHO</string>
@@ -142,7 +141,6 @@
     <string name="pref_double_space_period_title">Double-space period</string>    
     <string name="pref_echo_feedback_summary">Choose the type of keyboard echo.</string>
     <string name="pref_echo_feedback_title">Keyboard Echo</string>
-    <string name="pref_echo_misspellings_summary">When enabled misspellings are announced when a space is typed</string>
     <string name="pref_echo_misspellings_title">Echo misspellings as you type</string>
     <string name="pref_echo_passwords_summary">When enabled the keyboard will speak during password input.</string>
     <string name="pref_keyboard_feedback_summary">Choose the type of haptic and sound keyboard feedback.</string>
@@ -525,7 +523,15 @@
     <string name="sound_theme_abstract">Abstract: a different tone for each action</string>
     <string name="pref_import_sound_theme_key" translatable="false">IMPORT_SOUND_THEME</string>
     <string name="pref_import_sound_theme_title">Import a sound theme</string>
-    <string name="pref_import_sound_theme_summary">Choose a zip of sound files, or several sound files, named after the action they are for: type, space, delete, newline, submit, move, select, toggle, menu-open, menu-close and error. For example type.ogg or space.wav.</string>
+    <string name="pref_import_sound_theme_summary">Choose a zip of sound files, or several sound files, named after the action they are for: type, space, delete, newline, submit, move, select, toggle, menu-open, menu-close, error and misspelled. For example type.ogg or space.wav.</string>
+    <!-- How a misspelled word is announced as you type. -->
+    <string name="pref_misspelling_feedback_key" translatable="false">MISSPELLING_FEEDBACK</string>
+    <string name="pref_misspelling_feedback_summary" translatable="false">%s</string>
+    <string name="misspelling_feedback_none">None</string>
+    <string name="misspelling_feedback_speech">Speech</string>
+    <string name="misspelling_feedback_sound">Sound</string>
+    <string name="misspelling_feedback_speech_sound">Speech and sound</string>
+    <string name="misspelling_feedback_vibrate">Vibration</string>
     <string name="pref_remove_sound_theme_key" translatable="false">REMOVE_SOUND_THEME</string>
     <string name="pref_remove_sound_theme_title">Remove an imported sound theme</string>
     <string name="sound_theme_name_title">Name of the sound theme</string>

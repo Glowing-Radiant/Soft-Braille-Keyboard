@@ -118,6 +118,17 @@ public class BrailleView extends View {
         }
 
         @Override
+        public void onAlert(boolean vibrate, Earcons.Sound sound) {
+            if (vibrate) {
+                // Longer than for a key press, to tell them apart.
+                vibrator.vibrate(MEDIUM_VIBRATION);
+            }
+            if (sound != null) {
+                sounds.play(sound);
+            }
+        }
+
+        @Override
         public void onSetLocale(Locale locale) {
             setLocale(locale);
         }

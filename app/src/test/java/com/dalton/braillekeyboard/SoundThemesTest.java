@@ -30,6 +30,7 @@ public class SoundThemesTest {
         assertEquals(Sound.TYPE, SoundThemes.soundOf("type.ogg"));
         assertEquals(Sound.SPACE, SoundThemes.soundOf("Space.wav"));
         assertEquals(Sound.MENU_OPEN, SoundThemes.soundOf("menu-open.ogg"));
+        assertEquals(Sound.MISSPELLED, SoundThemes.soundOf("misspelled.ogg"));
     }
 
     @Test

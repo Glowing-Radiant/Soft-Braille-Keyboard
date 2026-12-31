@@ -50,6 +50,7 @@ import org.xmlpull.v1.XmlPullParser;
 import com.dalton.braillekeyboard.BrailleParser.BrailleType;
 import com.dalton.braillekeyboard.Options.KeyboardEcho;
 import com.dalton.braillekeyboard.Options.KeyboardFeedback;
+import com.dalton.braillekeyboard.Options.MisspellingFeedback;
 import com.dalton.braillekeyboard.Options.OptionList;
 import com.googlecode.eyesfree.braille.translate.TableInfo;
 
@@ -109,14 +110,21 @@ public class PreferenceIME extends PreferenceActivity implements
         @Override
         public void onCreate(Bundle savedInstanceState) {
             super.onCreate(savedInstanceState);
+            // Loading the preferences stores the default of any that isn't
+            // set, so first store what the old on or off setting meant.
+            Options.writeStringPreference(getActivity(),
+                    R.string.pref_misspelling_feedback_key,
+                    MisspellingFeedback.get(getActivity()).getValue());
             // Load the preferences from an XML resource
             addPreferencesFromResource(R.xml.ime_preferences);
             ListPreference keyboardEcho = (ListPreference) findPreference(getString(R.string.pref_echo_feedback_key));
             ListPreference keyboardFeedback = (ListPreference) findPreference(getString(R.string.pref_keyboard_feedback_key));
+            ListPreference misspellingFeedback = (ListPreference) findPreference(getString(R.string.pref_misspelling_feedback_key));
             ListPreference textToSpeechPreference = (ListPreference) findPreference(getString(R.string.pref_text_to_speech_engine_key));
 
             addOptions(keyboardFeedback, KeyboardFeedback.ALL);
             addOptions(keyboardEcho, KeyboardEcho.ALL);
+            addOptions(misspellingFeedback, MisspellingFeedback.SPEECH);
             addSoundThemes();
             setUpSoundThemeImport();
             setUpDictionaryImport();

@@ -79,7 +79,6 @@
     <string name="pref_double_space_period_title">Dos espacios para el punto</string>    
     <string name="pref_echo_feedback_summary">Seleccionar el eco del teclado.</string>
     <string name="pref_echo_feedback_title">Eco del teclado</string>
-    <string name="pref_echo_misspellings_summary">Al habilitarlo, se anuncian los errores ortográficos al espaciar.</string>
     <string name="pref_echo_misspellings_title">Eco de errores ortográficos al escribir</string>
     <string name="pref_echo_passwords_summary">Al habilitarlo, el teclado habla para escribir contraseñas.</string>
     <string name="pref_keyboard_feedback_summary">Seleccionar las claves hápticas y sonoras del teclado.</string>

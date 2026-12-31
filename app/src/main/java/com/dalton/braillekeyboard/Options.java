@@ -113,6 +113,59 @@ public class Options {
         }
     }
 
+    /** How a misspelled word is announced as the user types. */
+    public enum MisspellingFeedback implements OptionList {
+        NONE(0, R.string.misspelling_feedback_none), SPEECH(1,
+                R.string.misspelling_feedback_speech), SOUND(2,
+                R.string.misspelling_feedback_sound), SPEECH_SOUND(3,
+                R.string.misspelling_feedback_speech_sound), VIBRATE(4,
+                R.string.misspelling_feedback_vibrate);
+
+        public final int value;
+        public final int resource;
+
+        MisspellingFeedback(int value, int resource) {
+            this.value = value;
+            this.resource = resource;
+        }
+
+        public static MisspellingFeedback valueOf(int value) {
+            for (MisspellingFeedback feedback : values()) {
+                if (feedback.value == value) {
+                    return feedback;
+                }
+            }
+            throw new IllegalArgumentException("Invalid value: " + value);
+        }
+
+        /** Returns the feedback the user chose. */
+        public static MisspellingFeedback get(Context context) {
+            // Before there was a choice, the echo was either on or off.
+            boolean echo = getBooleanPreference(context,
+                    R.string.pref_echo_misspellings_key, true);
+            return valueOf(Integer.parseInt(getStringPreference(context,
+                    R.string.pref_misspelling_feedback_key,
+                    (echo ? SPEECH : NONE).getValue())));
+        }
+
+        /** Whether this includes the given kind of feedback. */
+        public boolean includes(MisspellingFeedback feedback) {
+            return (value & feedback.value) != 0;
+        }
+
+        public OptionList[] getValues() {
+            return values();
+        }
+
+        public String getValue() {
+            return String.valueOf(value);
+        }
+
+        public int getResource() {
+            return resource;
+        }
+    }
+
     public enum KeyboardType {
         AUTO, VERTICAL, HORIZONTAL;
 

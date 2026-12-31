@@ -19,12 +19,14 @@ Each theme is written as a folder of OGG files in the app's assets, one per
 sound, named as SoundThemes expects: type-1.ogg to type-3.ogg (slightly
 different pitches, so a stream of key presses isn't tiring), space.ogg,
 delete.ogg, newline.ogg, submit.ogg, move.ogg, select.ogg, toggle.ogg,
-menu-open.ogg, menu-close.ogg and error.ogg, with a theme.properties naming
-the theme.
+menu-open.ogg, menu-close.ogg, error.ogg and misspelled.ogg, with a
+theme.properties naming the theme.
 
 Needs numpy and ffmpeg with the Vorbis encoder.
 
-Usage: generate_abstract_themes.py [assets sounds directory]
+Usage: generate_abstract_themes.py [assets sounds directory [sound...]]
+
+Given names of sounds, such as misspelled, only those are written.
 """
 
 import os
@@ -37,7 +39,7 @@ import numpy as np
 
 RATE = 44100
 SOUNDS = ['type', 'space', 'delete', 'newline', 'submit', 'move', 'select',
-          'toggle', 'menu-open', 'menu-close', 'error']
+          'toggle', 'menu-open', 'menu-close', 'error', 'misspelled']
 TYPE_VARIATIONS = [0.97, 1.0, 1.03]
 
 rng = np.random.default_rng(7)
@@ -172,6 +174,8 @@ def theme_soft():
         'error': lambda: level(sine(190, 0.14) * decay(0.14, 0.05)
                                + 0.5 * sine(201, 0.14) * decay(0.14, 0.05),
                                0.45),
+        'misspelled': lambda: seq(tick(698, 0.07, 0.35),
+                                  tick(494, 0.13, 0.35), gap=0.02),
     }
 
 
@@ -202,6 +206,7 @@ def theme_wood():
         'menu-close': lambda: seq(*(bar(f, 0.07) for f in (1047, 784, 659)),
                                   bar(523, 0.2)),
         'error': lambda: level(modal(180, wood, 0.16, 0.03), 0.5),
+        'misspelled': lambda: seq(bar(698, 0.09), bar(494, 0.22)),
     }
 
 
@@ -240,6 +245,7 @@ def theme_typewriter():
         'error': lambda: level(sine(95, 0.12) * decay(0.12, 0.04)
                                + 0.3 * lowpass(noise(0.12), 600)
                                * decay(0.12, 0.02), 0.55),
+        'misspelled': lambda: seq(bell(1397, 0.09), bell(988, 0.25)),
     }
 
 
@@ -254,8 +260,8 @@ def theme_perkins():
         return level(bandpass(noise(s), 3200 * v, 6) * decay(s, 0.006,
                                                              0.0005), 0.25)
 
-    def bell(peak=0.28):
-        return level(modal(1850, [(1, 1), (2.4, 0.35)], 0.5, 0.2), peak)
+    def bell(peak=0.28, f=1850, s=0.5):
+        return level(modal(f, [(1, 1), (2.4, 0.35)], s, 0.2), peak)
     return {
         'type': lambda v=1: mix(thunk(v), np.concatenate(
             [np.zeros(int(0.045 * RATE)), carriage(0.025, v)])),
@@ -278,6 +284,7 @@ def theme_perkins():
                                     for i in range(4)), gap=0.02),
         'error': lambda: level(modal(90, [(1, 1), (2.1, 0.4)], 0.18, 0.05),
                                0.6),
+        'misspelled': lambda: seq(bell(0.3, 1175, 0.09), bell(0.3, 831, 0.25)),
     }
 
 
@@ -304,6 +311,8 @@ def theme_bubble():
         'menu-close': lambda: seq(*(drop(f, 0.05, 0.6) for f in
                                     (1300, 1000, 800)), gap=0.02),
         'error': lambda: drop(260, 0.14, 0.55, 0.5),
+        'misspelled': lambda: seq(drop(1000, 0.07, 0.7), drop(700, 0.12, 0.7),
+                                  gap=0.02),
     }
 
 
@@ -333,6 +342,8 @@ def theme_glass():
                                     (2349, 1976, 1568))),
         'error': lambda: level(modal(330, glass, 0.18, 0.06)
                                + modal(349, glass, 0.18, 0.06), 0.4),
+        'misspelled': lambda: seq(ping(1397, 0.09, 0.04),
+                                  ping(988, 0.22, 0.07)),
     }
 
 
@@ -367,15 +378,19 @@ def write_ogg(path, samples):
 def main():
     out_dir = (sys.argv[1] if len(sys.argv) > 1
                else os.path.join('app', 'src', 'main', 'assets', 'sounds'))
+    chosen = sys.argv[2:] or SOUNDS
     for folder, name, make in THEMES:
         sounds = make()
         target = os.path.join(out_dir, folder)
         os.makedirs(target, exist_ok=True)
-        for i, variation in enumerate(TYPE_VARIATIONS, 1):
-            write_ogg(os.path.join(target, 'type-%d.ogg' % i),
-                      sounds['type'](variation))
-        for sound in SOUNDS[1:]:
-            write_ogg(os.path.join(target, sound + '.ogg'), sounds[sound]())
+        for sound in chosen:
+            if sound != 'type':
+                write_ogg(os.path.join(target, sound + '.ogg'),
+                          sounds[sound]())
+                continue
+            for i, variation in enumerate(TYPE_VARIATIONS, 1):
+                write_ogg(os.path.join(target, 'type-%d.ogg' % i),
+                          sounds['type'](variation))
         with open(os.path.join(target, 'theme.properties'), 'w',
                   encoding='utf-8', newline='\n') as f:
             f.write('name=%s\n' % name)

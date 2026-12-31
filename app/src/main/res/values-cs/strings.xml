@@ -79,7 +79,6 @@
     <string name="pref_double_space_period_title">Dvojitou mezerou tečka</string>    
     <string name="pref_echo_feedback_summary">Vyberte typ odezvy klávesnice.</string>
     <string name="pref_echo_feedback_title">Odezva klávesnice</string>
-    <string name="pref_echo_misspellings_summary">Je-li zaškrtnuto, po napsání mezery jsou ohlášeny pravopisné chyby</string>
     <string name="pref_echo_misspellings_title">Ohlašovat pravopisné chyby během psaní</string>
     <string name="pref_echo_passwords_summary">Je-li zaškrtnuto, budou vyslovovány znaky při psaní hesel.</string>
     <string name="pref_keyboard_feedback_summary">Vyberte typ dotykové a zvukové zpětné vazby klávesnice.</string>

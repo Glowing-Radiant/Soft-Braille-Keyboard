@@ -79,7 +79,6 @@
     <string name="pref_double_space_period_title">Точка с пробелом</string>    
     <string name="pref_echo_feedback_summary">Выберите тип эха клавиатуры.</string>
     <string name="pref_echo_feedback_title">Эха клавиатуры</string>
-    <string name="pref_echo_misspellings_summary">При выборе этой настройки объявляются орфографические ошибки после того, как вы поставили пробел</string>
     <string name="pref_echo_misspellings_title">Уведомлять об орфографических ошибках при наборе текста </string>    
     <string name="pref_echo_passwords_summary">При выборе этой настройки клавиатура будет проговаривать символы при вводе пароля.</string>
     <string name="pref_keyboard_feedback_summary">Выберите тип тактильного и звукового отклика клавиатуры.</string>

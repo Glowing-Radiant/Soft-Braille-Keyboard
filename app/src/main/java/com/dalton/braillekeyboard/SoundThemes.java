@@ -40,10 +40,10 @@ import com.dalton.braillekeyboard.Earcons.Sound;
 
 /**
  * The keyboard's sound themes. There are two built in themes: minimal, the
- * single system click for every action, and abstract, the synthesised tones
- * of {@link Earcons}. Other themes are recordings, one folder per theme,
- * either in the assets under sounds/ or imported by the user, see
- * {@link SoundThemeImporter}.
+ * single system click for every action except a misspelled word, and
+ * abstract, the synthesised tones of {@link Earcons}. Other themes are
+ * recordings, one folder per theme, either in the assets under sounds/ or
+ * imported by the user, see {@link SoundThemeImporter}.
  *
  * A theme has a file per sound named after it, such as type.ogg or
  * menu-open.ogg. Several files such as type-1.ogg and type-2.ogg are
@@ -91,10 +91,11 @@ public class SoundThemes {
      */
     public boolean play(Sound sound) {
         String theme = getTheme(context);
-        if (MINIMAL.equals(theme)) {
+        // The click for a misspelled word would be taken for another key.
+        if (MINIMAL.equals(theme) && sound != Sound.MISSPELLED) {
             return false;
         }
-        if (ABSTRACT.equals(theme)) {
+        if (MINIMAL.equals(theme) || ABSTRACT.equals(theme)) {
             earcons.play(sound);
             return true;
         }
@@ -207,7 +208,8 @@ public class SoundThemes {
     }
 
     // Where a theme lacks a sound, the one used instead. null means the
-    // abstract theme's sound, used for errors so they stay distinct.
+    // abstract theme's sound, used for errors and misspelled words so they
+    // stay distinct.
     private static Sound fallback(Sound sound) {
         switch (sound) {
         case SUBMIT:

@@ -79,7 +79,6 @@
     <string name="pref_double_space_period_title">Kropka przy podwójnej spacji</string>    
     <string name="pref_echo_feedback_summary">Wybierz rodzaj echa klawiatury.</string>
     <string name="pref_echo_feedback_title">Echo Klawiatury</string>
-    <string name="pref_echo_misspellings_summary">Gdy włączone, błędy pisowni są oznajmiane po wstawieniu spacji</string>
     <string name="pref_echo_misspellings_title">Echo błędów pisowni podczas wpisywania</string>
     <string name="pref_echo_passwords_summary">Gdy włączone, klawiatura będzie mówić podczas wpisywania haseł.</string>
     <string name="pref_keyboard_feedback_summary">Wybierz rodzaj dźwiękowej lub wibracyjnej informacji zwrotnej.</string>
